@@ -1,0 +1,11 @@
+# R environment files
+.Rhistory
+.RData
+.Ruserdata
+.Rproj.user/
+
+# Original data
+data/*.csv
+
+# Generated outputs
+results/
