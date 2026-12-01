@@ -1,84 +1,61 @@
 # Insurance Claims and Policy Renewal: Statistical Modeling in R
 
-An undergraduate statistical modeling project exploring two insurance analytics questions: how policy characteristics relate to claim amounts, and how customer risk and policy attributes relate to renewal probability. The emphasis is on model specification, statistical inference, diagnostic assessment, and empirical comparison rather than model complexity alone.
+This project uses 1,000 insurance policy records to address two questions: how accurately can we estimate claim amounts, and which policy characteristics are associated with renewal? It combines multiple linear regression, generalized linear models (GLMs), statistical inference, and predictive evaluation.
 
-## Data and objectives
+## Key findings
 
-The original course-provided dataset contains 1,000 policy-level observations and nine variables, with no missing values in the supplied file. The outcomes are `ClaimAmount` (positive continuous, in dollars) and `Renewal` (binary). Predictors include age, previous claim count, risk score, gender, region, policy type, and coverage level.
+- A square-root-transformed linear model achieved a **7.2% lower test RMSE** than the Gamma GLM in the original 80/20 split.
+- Previous claims and higher risk scores were associated with lower renewal odds, controlling for the other retained predictors.
 
-## Methodology
+## 1. Claim amount modeling
 
-### Claim amount modeling
+### Exploratory analysis and model specification
 
-- Examined the response distribution and applied a square-root transformation to reduce right skewness.
-- Fitted baseline and reduced multiple linear regression (MLR) models; used coefficient screening, overall and partial F-tests, and residual and influence diagnostics.
-- Fitted a Gamma generalized linear model (GLM) with a log link using the same retained predictors: age, risk score, policy type, and coverage level.
-- Compared dollar-scale RMSE and MAE using full-sample fits and a row-ordered 800/200 train/test split.
+The original claim amounts are right-skewed. A square-root transformation produces a more symmetric response distribution, motivating a transformed multiple linear regression (MLR) model.
 
-### Policy renewal modeling
+![Claim amount distributions before and after square-root transformation](figures/claim_distributions.png)
 
-- Fitted baseline and reduced binomial GLMs with a logit link.
-- Compared nested models using a likelihood-ratio test and information criteria; performed stepwise AIC and BIC selection.
-- Evaluated grouped goodness of fit and Pearson and randomized quantile residuals.
-- Estimated odds ratios with 95% Wald confidence intervals and predicted renewal probabilities for two hypothetical policyholders.
+The baseline model considered age, prior claim count, risk score, gender, region, policy type, and coverage level. Coefficient screening and nested F-tests supported a reduced model retaining age, risk score, policy type, and coverage level. A Gamma GLM with a log link was fitted using the same predictors as an alternative for positive, continuous claims.
 
-## Selected results
+### Predictive evaluation
 
-### Claim amount prediction
+Both models were compared on the original dollar scale using an ordered 800/200 train/test split. The square-root MLR achieved a test RMSE of $2,062.64 and MAE of $1,600.25, versus $2,221.63 and $1,678.59 for the Gamma GLM.
 
-The following values are from the original coursework report (USD).
+![Comparison of test-set RMSE and MAE](figures/claim_test_errors.png)
 
-| Model | Full-sample RMSE | Full-sample MAE | Train RMSE | Train MAE | Test RMSE | Test MAE |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| Square-root MLR | 2,084.44 | 1,605.36 | 2,089.64 | 1,607.38 | **2,062.64** | **1,600.25** |
-| Gamma GLM (log link) | 2,181.23 | 1,672.37 | 2,171.63 | 1,672.62 | 2,221.63 | 1,678.59 |
+The transformed linear model performed better on both metrics in this split. Residual and influence diagnostics broadly supported the linear specification, although tail deviations and mild heteroscedasticity warranted caution.
 
-The transformed linear model produced lower prediction errors in this particular split. Its test RMSE was approximately 7.2% lower than that of the Gamma GLM.
+## 2. Policy renewal modeling
 
-### Renewal modeling
+A binomial GLM with a logit link was used to model renewal probability. Likelihood-ratio tests and stepwise information-criterion selection supported a reduced explanatory model containing previous claim count, risk score, policy type, and coverage level. AIC retained all four predictors, whereas BIC excluded coverage level.
 
-The preferred explanatory logistic model retained previous claim count, risk score, policy type, and coverage level. The grouped Pearson goodness-of-fit test gave a statistic of 8.5733 (8 degrees of freedom, p = 0.3796), with no statistically significant evidence of lack of fit under this test. AIC retained the same predictors, whereas BIC excluded coverage level.
+![Estimated renewal odds ratios with 95% Wald confidence intervals](figures/renewal_odds_ratios.png)
 
-| Predictor | Odds ratio | 95% Wald CI |
-| --- | ---: | --- |
-| Previous claim count (one additional claim) | 0.7785 | 0.6948–0.8723 |
-| Risk score (one-unit increase) | 0.6805 | 0.5697–0.8128 |
-| Home vs. Auto insurance | 1.4773 | 1.0718–2.0362 |
+The odds ratio for an additional prior claim is 0.7785 (95% CI: 0.6948–0.8723), corresponding to approximately 22.2% lower renewal odds, holding other predictors constant. The odds ratio for a one-unit increase in risk score is 0.6805 (95% CI: 0.5697–0.8128). The grouped Pearson goodness-of-fit test found no significant evidence of lack of fit (p = 0.3796); randomized quantile residuals were approximately normal, with minor deviations.
 
-Holding the other predictors constant, an additional prior claim was associated with approximately 22.2% lower renewal odds. Two hypothetical profiles with different risk scores and previous claim counts yielded fitted renewal probabilities of 70.55% and 26.63%, respectively. These are illustrative model predictions, not causal estimates or observed outcomes.
+Two hypothetical policyholders with different prior claim counts and risk scores yielded fitted renewal probabilities of 70.55% and 26.63%. These associations may inform retention analysis, subject to external validation.
 
 ## Limitations
 
-- The original predictor screening preceded the train/test split, so test results may be optimistic; an independent validation should perform all model selection using training data alone.
-- Directly squaring fitted values from the transformed MLR does not generally estimate the conditional mean on the original scale without a retransformation correction.
-- The claim-model comparison uses one ordered split, and renewal diagnostics are in-sample; external predictive validity remains untested.
-- The analysis is associational and does not establish causal effects of policy characteristics on renewal.
-
-## Repository structure
-
-```text
-analysis.R       # Original analysis adapted for portable execution
-README.md        # Project overview, results and limitations
-data/README.md   # Data access and schema
-.gitignore       # Excludes raw data and generated outputs
-```
+- Predictor screening preceded the train/test split, potentially making the reported test errors optimistic. Future validation should perform selection on training data alone.
+- Squaring fitted values from the transformed MLR does not generally recover the conditional mean on the dollar scale without a retransformation correction.
+- The claim comparison uses one ordered split; renewal diagnostics are in-sample. Predictive performance on new policyholders remains untested.
+- Estimated associations are not causal effects.
 
 ## Running the analysis
 
-Requires R and the `statmod` package. Install the package in R if needed:
-
-```r
-install.packages("statmod")
-```
-
-With an authorized copy of the original dataset available, run from the repository root:
+Install R and the `statmod` package (`install.packages("statmod")`). With an authorized copy of the original dataset, run from the repository root:
 
 ```sh
 Rscript analysis.R data/claims.csv
 ```
 
-The script writes diagnostic plots and summary tables to a local `results/` directory. The dataset is not redistributed here; exact reproduction requires access to the original data. The reported results are from the original coursework; the adapted script has not been rerun in an R environment as part of this portfolio preparation.
+- `analysis.R`: modeling, diagnostics, and evaluation.
+- `data/README.md`: data access and input schema.
+- `figures/`: selected original and report-based visualizations.
+
+The script writes diagnostic plots and summary tables to `results/`. The original dataset is not redistributed; exact replication requires authorized data access. The portfolio script has not been rerun in an R environment during this preparation.
 
 ## Project context
 
-Originally completed as an independent undergraduate statistical modeling coursework project. The portfolio adaptation preserves the original analysis and model choices, with changes to file paths, comments, output handling, and presentation. No new experimental results are claimed.
+Originally completed as independent undergraduate statistical modeling coursework. The original model choices and reported results are retained. The distribution panel was extracted from the original report; the prediction-error and odds-ratio charts were drawn from its reported numerical tables with AI-assisted presentation. No new model fits or experimental results are claimed. Share data-derived figures only where permitted.
