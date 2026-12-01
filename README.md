@@ -54,8 +54,7 @@ Rscript analysis.R data/claims.csv
 - `data/README.md`: data access and input schema.
 - `figures/`: selected original and report-based visualizations.
 
-The script writes diagnostic plots and summary tables to `results/`. The original dataset is not redistributed; exact replication requires authorized data access. The portfolio script has not been rerun in an R environment during this preparation.
-
+The script writes diagnostic plots and summary tables to `results/`. The original dataset is not redistributed; exact replication requires authorized data access. The reported results are from the original R analysis。
 ## Project context
 
-Originally completed as independent undergraduate statistical modeling coursework. The original model choices and reported results are retained. The distribution panel was extracted from the original report; the prediction-error and odds-ratio charts were drawn from its reported numerical tables with AI-assisted presentation. No new model fits or experimental results are claimed. Share data-derived figures only where permitted.
+This project was independently as part of an undergraduate statistical modeling course. All numerical results are from the original analysis, with AI assistance used to prepare the visualizations. The original dataset is not publicly distributed. Data-derived figures are subject to applicable data-sharing permissions.
