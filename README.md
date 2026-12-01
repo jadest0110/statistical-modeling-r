@@ -54,7 +54,8 @@ Rscript analysis.R data/claims.csv
 - `data/README.md`: data access and input schema.
 - `figures/`: selected original and report-based visualizations.
 
-The script writes diagnostic plots and summary tables to `results/`. The original dataset is not redistributed; exact replication requires authorized data access. The reported results are from the original R analysis。
+The script writes diagnostic plots and summary tables to `results/`. The original dataset is not redistributed; exact replication requires authorized data access. The reported results are from the original R analysis.
+
 ## Project context
 
-This project was independently as part of an undergraduate statistical modeling course. All numerical results are from the original analysis, with AI assistance used to prepare the visualizations. The original dataset is not publicly distributed. Data-derived figures are subject to applicable data-sharing permissions.
+This project was completed as part of an undergraduate statistical modeling course. All numerical results are from the original analysis. The original dataset is not publicly distributed, and data-derived figures are subject to applicable data-sharing permissions.
